@@ -11,8 +11,8 @@ Merci de l'intérêt porté au projet ! Ce document décrit les conventions pour
 ## Mise en place du dev
 
 ```bash
-git clone https://github.com/<vous>/lab-outscale-inventory
-cd lab-outscale-inventory
+git clone https://github.com/outscale-srt20/osc-ansible-inventory
+cd osc-ansible-inventory
 python -m venv .venv && source .venv/bin/activate
 pip install --require-hashes -r requirements-ci.txt   # ou requirements.txt pour usage simple
 pip install pre-commit

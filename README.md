@@ -1,8 +1,8 @@
 # Inventaire dynamique Ansible pour OUTSCALE
 
-[![CI](https://github.com/srobert42/lab-outscale-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/srobert42/lab-outscale-inventory/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/srobert42/lab-outscale-inventory/badge)](https://scorecard.dev/viewer/?uri=github.com/srobert42/lab-outscale-inventory)
-[![CodeQL](https://github.com/srobert42/lab-outscale-inventory/actions/workflows/codeql.yml/badge.svg)](https://github.com/srobert42/lab-outscale-inventory/actions/workflows/codeql.yml)
+[![CI](https://github.com/outscale-srt20/osc-ansible-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/outscale-srt20/osc-ansible-inventory/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/outscale-srt20/osc-ansible-inventory/badge)](https://scorecard.dev/viewer/?uri=github.com/outscale-srt20/osc-ansible-inventory)
+[![CodeQL](https://github.com/outscale-srt20/osc-ansible-inventory/actions/workflows/codeql.yml/badge.svg)](https://github.com/outscale-srt20/osc-ansible-inventory/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Plugin d'inventaire dynamique Ansible pour [OUTSCALE](https://outscale.com), basé sur le SDK Python officiel [`osc-sdk-python`](https://github.com/outscale/osc-sdk-python) et l'API OAPI `ReadVms`.
@@ -115,8 +115,8 @@ Une réponse 200 avec la liste des VMs valide la policy ; un 401/403 signale qu'
 ## Démarrage rapide
 
 ```bash
-git clone <ce dépôt> lab-outscale-inventory
-cd lab-outscale-inventory
+git clone git@github.com:outscale-srt20/osc-ansible-inventory.git
+cd osc-ansible-inventory
 direnv allow                            # charge OSC_PROFILE et le path du plugin
 
 ansible-inventory -i examples/01-basic.osc_vm.yml --list

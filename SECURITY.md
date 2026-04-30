@@ -15,7 +15,7 @@ Le projet est développé sur la branche `main`. Seule cette branche reçoit des
 
 Utilisez l'un des canaux privés suivants :
 
-1. [GitHub Security Advisories](https://github.com/srobert42/lab-outscale-inventory/security/advisories/new) (recommandé) — permet la divulgation coordonnée et l'attribution d'un CVE si nécessaire.
+1. [GitHub Security Advisories](https://github.com/outscale-srt20/osc-ansible-inventory/security/advisories/new) (recommandé) — permet la divulgation coordonnée et l'attribution d'un CVE si nécessaire.
 2. Email : `security@<domaine du mainteneur>` (à renseigner par le mainteneur — utilisez le formulaire d'advisory en attendant).
 
 Décrivez :

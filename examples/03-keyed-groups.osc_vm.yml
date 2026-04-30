@@ -1,0 +1,27 @@
+# Groupes dynamiques par tag, état, sous-région et type TINA.
+plugin: osc_vm
+profiles:
+  - default
+filters:
+  VmStateNames:
+    - running
+hostnames:
+  - "tag:Name"
+  - VmId
+hostvars_prefix: "osc_"
+keyed_groups:
+  # Groupe par état (state_running, state_stopped, etc.)
+  - prefix: state
+    key: osc_state
+  # Groupe par sous-région (az_eu_west_2a, az_eu_west_2b, etc.)
+  - prefix: az
+    key: osc_subregion
+  # Groupe par génération TINA (tina_tinav5, tina_tinav6, etc.)
+  - prefix: tina
+    key: "osc_vm_type | regex_search('^(tinav\\\\d+)') | default('unknown')"
+  # Groupe par valeur du tag `Application`
+  - prefix: app
+    key: "osc_vm_tags['Application'] | default('untagged')"
+  # Groupe par environnement (env_prod, env_staging, env_dev)
+  - prefix: env
+    key: "osc_vm_tags['env'] | default('untagged')"

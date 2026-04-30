@@ -1,0 +1,78 @@
+name: Bug report
+description: Signaler un comportement incorrect du plugin osc_vm.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de signaler un bug. Avant de continuer, vérifiez qu'il n'existe pas déjà
+        une issue ouverte pour ce problème.
+
+        **Ne joignez aucun secret** (`access_key`, `secret_key`, contenu de
+        `~/.osc/config.json`). Anonymisez les VmIds si nécessaire.
+
+  - type: input
+    id: version
+    attributes:
+      label: Commit ou version
+      description: SHA Git du dépôt utilisé, ou tag.
+      placeholder: "ex: 22ca0f4 ou v0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: ansible-version
+    attributes:
+      label: Version d'Ansible
+      description: Sortie de `ansible --version` (ligne `core` suffit).
+      placeholder: "ex: ansible-core 2.20.1"
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Version de Python
+      placeholder: "ex: 3.12.3"
+    validations:
+      required: true
+
+  - type: input
+    id: sdk-version
+    attributes:
+      label: Version d'osc-sdk-python
+      description: Sortie de `pip show osc-sdk-python | grep Version`.
+      placeholder: "ex: 0.40.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes de reproduction
+      description: Commande exacte exécutée + fichier d'inventaire (anonymisé).
+      render: bash
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportement observé
+      description: Sortie complète, idéalement avec `-vvv`.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Contexte supplémentaire
+      description: Région, type de profil OSC, particularités du compte.

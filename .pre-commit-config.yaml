@@ -1,0 +1,76 @@
+# Hooks pre-commit côté contributeur — alignés sur la CI.
+# Installation : `pip install pre-commit && pre-commit install`
+# Exécution complète sur le repo : `pre-commit run --all-files`
+#
+# Toutes les revisions sont épinglées par tag (pre-commit hashe le venv pour
+# garantir la reproductibilité ; le `pre-commit autoupdate` se relit ici).
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=512]
+      - id: check-merge-conflict
+      - id: check-yaml
+        # Les exemples osc_vm.yml passent par le plugin Ansible, pas par PyYAML
+        # standard ; on les exclut pour éviter les faux positifs sur les
+        # constructions Jinja imbriquées.
+        exclude: ^examples/
+      - id: check-json
+      - id: check-toml
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: check-symlinks
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.12
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^inventory_plugins/
+      - id: ruff-format
+        files: ^inventory_plugins/
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [--strict]
+
+  - repo: https://github.com/ansible/ansible-lint
+    rev: v26.4.0
+    hooks:
+      - id: ansible-lint
+        files: ^(examples/|playbooks/).*\.ya?ml$
+        # ansible-lint ≥ 26 réclame une release Python encore peu déployée
+        # (3.14 par défaut côté upstream) ; on retombe sur 3.12 stable.
+        language_version: python3.12
+        # Le plugin lui-même n'est pas un play : pas d'analyse ansible-lint.
+        # Les fichiers d'inventaire sont validés par notre profile production.
+        additional_dependencies:
+          - ansible-core>=2.16,<2.21
+
+  - repo: https://github.com/trufflesecurity/trufflehog
+    rev: v3.95.2
+    hooks:
+      - id: trufflehog
+        # Le hook officiel invoque `trufflehog git file://. --since-commit HEAD
+        # --only-verified --fail`. On lui ajoute --no-update pour éviter la
+        # vérification de version (latence + dépendance réseau).
+        args: ["--no-update"]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        # Second filet : gitleaks attrape des patterns différents de TruffleHog.

@@ -1,0 +1,16 @@
+# Filtrage par état + région + nommage par tag
+# Tous les filtres FiltersVm de la spec OAPI sont acceptés.
+plugin: osc_vm
+profiles:
+  - default
+regions:
+  - eu-west-2
+filters:
+  VmStateNames:
+    - running
+  SubregionNames:
+    - eu-west-2a
+hostnames:
+  - "tag:Name"
+  - PublicIp
+  - VmId

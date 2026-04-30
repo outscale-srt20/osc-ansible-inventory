@@ -1,0 +1,19 @@
+---
+profile: production
+
+exclude_paths:
+  - .github/
+  - .osc_vm_cache/
+  - .venv/
+  - tests/
+
+# Le plugin d'inventaire n'est pas un rôle/play standard ; les fichiers
+# `*.osc_vm.yml` sont des configurations de plugin, pas des playbooks.
+kinds:
+  - playbook: "playbooks/*.yml"
+  - playbook: "playbooks/*.yaml"
+
+skip_list:
+  # Les exemples utilisent intentionnellement des chaînes Jinja imbriquées
+  # pour démontrer la syntaxe des keyed_groups.
+  - jinja[invalid]

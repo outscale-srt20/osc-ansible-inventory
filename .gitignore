@@ -1,0 +1,21 @@
+# Ansible
+*.retry
+.ansible/
+ansible.log
+
+# Cache de l'inventaire
+.osc_vm_cache/
+*.osc_vm_cache
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.envrc
+.envrc.local
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp

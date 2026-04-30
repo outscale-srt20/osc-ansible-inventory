@@ -1,0 +1,51 @@
+name: TruffleHog — détection de secrets
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Vendredi 07:00 UTC — scan du dépôt complet en cas de fuite tardive.
+    - cron: "0 7 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trufflehog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Scan secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # publication des findings dans Code Scanning si SARIF.
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@8d3c67de8e2fe68ef647c8db1e6a09f647780f40 # v2.19.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # Historique complet nécessaire pour scanner les commits ajoutés
+          # dans une PR (TruffleHog compare base...HEAD).
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run TruffleHog
+        uses: trufflesecurity/trufflehog@17456f8c7d042d8c82c9a8ca9e937231f9f42e26 # v3.95.2
+        with:
+          # Mode différentiel sur PR, scan complet sur push/schedule.
+          base: ${{ github.event.pull_request.base.sha || '' }}
+          head: ${{ github.event.pull_request.head.sha || github.sha }}
+          # --only-verified : ne signale que les secrets confirmés actifs
+          # (réduit le bruit ; les findings non vérifiés restent à traiter
+          # localement avec `pre-commit` côté contributeur).
+          extra_args: --results=verified,unknown

@@ -1,0 +1,43 @@
+# Configuration complète — multi-régions, groupes conditionnels,
+# entry_role pour la résolution automatique de ansible_host.
+plugin: osc_vm
+profiles:
+  - default
+regions:
+  - eu-west-2
+filters:
+  VmStateNames:
+    - running
+hostnames:
+  - "tag:Name"
+  - VmId
+hostvars_prefix: "osc_"
+strict: false
+
+# entry_role — convention recommandée pour les architectures avec bastion :
+# - VMs taguées `role=bastion` ET avec une PublicIp → ansible_host = PublicIp
+# - Toutes les autres VMs → ansible_host = PrivateIps[0] (à atteindre via ProxyJump)
+# Évite d'écrire un compose Jinja conditionnel manuel.
+entry_role: bastion
+
+keyed_groups:
+  - prefix: state
+    key: osc_state
+  - prefix: az
+    key: osc_subregion
+  - prefix: tina
+    key: "osc_vm_type | regex_search('^(tinav\\\\d+)') | default('unknown')"
+  - prefix: env
+    key: "osc_vm_tags['env'] | default('untagged')"
+  - prefix: role
+    key: "osc_vm_tags['role'] | default('untagged')"
+groups:
+  # Groupe production : tag env=prod
+  prod: "osc_vm_tags.env | default('') == 'prod'"
+  # Groupe bastions : tag role=bastion
+  bastions: "osc_vm_tags.role | default('') == 'bastion'"
+  # VMs avec une IP publique (frontaux candidats)
+  has_public_ip: "osc_public_ip is defined and osc_public_ip"
+compose:
+  # ansible_host est résolu par entry_role — uniquement ansible_user à figer ici
+  ansible_user: "'outscale'"

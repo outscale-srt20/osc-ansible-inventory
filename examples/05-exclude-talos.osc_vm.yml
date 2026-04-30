@@ -1,0 +1,43 @@
+# Exclusion des VMs Talos Linux du compte default.
+#
+# Pourquoi : Talos n'expose pas de SSH (l'API talosctl tourne sur le port
+# 50000 avec authentification mTLS). Ansible cible historiquement SSH —
+# inclure les VMs Talos dans l'inventaire produit des erreurs `ssh:
+# connection refused` à chaque playbook.
+#
+# Sur le compte de référence (Talos Linux v1.11.5), les 6 VMs portent
+# toutes des tags pattern `talos-prod-<rôle>` ou un tag `os=talos`. Le
+# pattern le plus fiable est de matcher sur le nom :
+#   - VmId commence par "i-" (toutes)
+#   - Le tag Name contient "talos"
+#
+# Pas de filtre OAPI sur "Tag startswith" — on se rabat sur exclude_tags
+# avec des tags posés à la création par Terraform (idéalement `os=talos`).
+# En attendant que les tags soient harmonisés, on liste les VmIds Talos
+# directement via exclude_vm_ids.
+
+plugin: osc_vm
+profiles:
+  - default
+filters:
+  VmStateNames:
+    - running
+hostnames:
+  - "tag:Name"
+  - VmId
+
+# Méthode 1 — exclure par tag (recommandée si vos VMs Talos portent un tag
+# distinguant ; commentez et activez exclude_vm_ids ci-dessous sinon).
+exclude_tags:
+  - "os=talos"
+  - "managed-by=talos"
+
+# Méthode 2 — exclure par ID explicite (fallback si les tags ne sont pas
+# posés). Liste à mettre à jour à chaque création/destruction de Talos.
+# exclude_vm_ids:
+#   - "i-da44d982"  # talos-prod-vault
+#   - "i-404893e4"  # talos-prod-bastion
+#   - "i-3ddc5ee3"  # talos-prod-registry
+#   - "i-a377ecb1"  # talos-prod-cp-1
+#   - "i-201e482f"  # talos-prod-cp-3
+#   - "i-47a98337"  # talos-prod-cp-2

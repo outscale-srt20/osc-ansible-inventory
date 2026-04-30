@@ -1,0 +1,49 @@
+name: OSV-Scanner — CVEs multi-écosystème
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Mardi 06:00 UTC — couvre les CVE Python + GitHub Actions découvertes
+    # depuis le dernier scan, hors fenêtre dependabot weekly.
+    - cron: "0 6 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: osv-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: OSV scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # publication SARIF dans Code Scanning.
+      actions: read # lecture des métadonnées Actions pour contextualiser.
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@8d3c67de8e2fe68ef647c8db1e6a09f647780f40 # v2.19.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Run OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@c51854704019a247608d928f370c98740469d4b5 # v2.3.5
+        with:
+          # Scan : requirements.txt + .github/workflows/* (couvert par défaut).
+          scan-args: |-
+            --recursive
+            --skip-git
+            ./
+          upload-sarif: true

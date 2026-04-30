@@ -1,0 +1,26 @@
+# Résolution automatique d'`ansible_host` via `entry_role`.
+#
+# Cas d'usage : un bastion (rôle `bastion`) est le seul point d'entrée du Net.
+# Toutes les autres VMs sont privées et joignables via ProxyJump.
+#
+# Avec `entry_role: bastion`, le plugin :
+#   - taggue le bastion avec `ansible_host=<PublicIp>` (joignable direct)
+#   - taggue les autres VMs avec `ansible_host=<PrivateIps[0]>`
+#
+# Le ProxyJump SSH se configure ensuite dans group_vars (cf. README).
+
+plugin: osc_vm
+profiles:
+  - default
+filters:
+  VmStateNames:
+    - running
+hostnames:
+  - "tag:Name"
+  - VmId
+hostvars_prefix: "osc_"
+entry_role: bastion
+keyed_groups:
+  # Groupe par rôle (role_bastion, role_app, role_db, etc.)
+  - prefix: role
+    key: "osc_vm_tags['role'] | default('untagged')"

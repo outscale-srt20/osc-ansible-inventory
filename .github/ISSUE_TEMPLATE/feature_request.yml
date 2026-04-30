@@ -1,0 +1,32 @@
+name: Feature request
+description: Proposer une évolution du plugin osc_vm.
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème ou besoin
+      description: Quel cas d'usage n'est pas couvert aujourd'hui ?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+      description: Description de l'évolution attendue. Si pertinent, esquisse de YAML d'inventaire.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+      description: Solutions de contournement existantes (filtres OAPI, post-traitement, etc.).
+
+  - type: input
+    id: oapi-ref
+    attributes:
+      label: Référence OAPI
+      description: Lien vers la documentation OUTSCALE OAPI couvrant la fonctionnalité (si applicable).
+      placeholder: "https://docs.outscale.com/api"

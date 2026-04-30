@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Sécurité par défaut : aucun token n'a de droits d'écriture.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff, yamllint, ansible-lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@8d3c67de8e2fe68ef647c8db1e6a09f647780f40 # v2.19.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install lint dependencies (hash-pinned)
+        run: |
+          python -m pip install --upgrade pip
+          # `--require-hashes` impose la vérification SHA-256 de chaque wheel
+          # contre le lockfile généré par pip-tools — toute modification non
+          # autorisée du lockfile fait échouer le job.
+          python -m pip install --require-hashes -r requirements-ci.txt
+
+      - name: ruff
+        run: ruff check inventory_plugins/
+
+      - name: yamllint
+        run: yamllint .
+
+      - name: ansible-lint
+        run: ansible-lint examples/ playbooks/
+
+  python-syntax:
+    name: Plugin sanity (py_compile + import)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@8d3c67de8e2fe68ef647c8db1e6a09f647780f40 # v2.19.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Compile plugin
+        run: python -m py_compile inventory_plugins/osc_vm.py
+
+      - name: Validate plugin discovery
+        env:
+          ANSIBLE_INVENTORY_PLUGINS: ${{ github.workspace }}/inventory_plugins
+          ANSIBLE_INVENTORY_ENABLED: osc_vm,host_list,script,auto,yaml,ini,toml
+        run: |
+          ansible-doc -t inventory osc_vm > /dev/null
+          echo "Plugin osc_vm correctement découvert par Ansible."

@@ -1,0 +1,14 @@
+---
+# Playbook de validation — ping toutes les VMs taguées env=prod via leur IP privée.
+# Suppose qu'un agent SSH ou un proxy ProxyJump bastion est configuré.
+- name: Ping inventaire OUTSCALE
+  hosts: prod
+  gather_facts: false
+  tasks:
+    - name: Vérifier la connectivité SSH
+      ansible.builtin.ping:
+      register: ping_result
+
+    - name: Afficher le résultat
+      ansible.builtin.debug:
+        msg: "Host {{ inventory_hostname }} ({{ ansible_host }}) : {{ ping_result.ping | default('unreachable') }}"

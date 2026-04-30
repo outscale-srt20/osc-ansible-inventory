@@ -1,0 +1,8 @@
+# Exemple minimal — toutes les VMs running du profil `default`
+# Lance : ansible-inventory -i 01-basic.osc_vm.yml --list
+plugin: osc_vm
+profiles:
+  - default
+filters:
+  VmStateNames:
+    - running

@@ -1,2 +1,2 @@
 ansible-core>=2.16
-osc-sdk-python>=0.40.0
+osc-sdk-python>=0.41.0
